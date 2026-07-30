@@ -33,15 +33,31 @@ export const CitizenProfileSchema = z
   })
   .strict();
 
+// The exact set of profile fields a clarifying answer is allowed to set — closes the answeredField hole.
+export const PROFILE_KEYS = [
+  "name", "age", "gender", "domicileState", "workState", "area", "caste",
+  "annualHouseholdIncome", "monthlyIncome", "belowPovertyLine", "occupation",
+  "worksInUnorganisedSector", "ownsCultivableLand", "ownsPuccaHouse", "isIncomeTaxPayer",
+  "isEPFOmember", "isESICmember", "isNPSmember", "isGovtEmployee", "registeredOnStateWelfareBoard",
+  "liveBirthCount", "isPregnantOrLactating", "girlChildUnder10", "hasAadhaar", "isInAwaasPlusList", "story",
+] as const;
+
 export const GenerateRequestSchema = z
   .object({
     profile: CitizenProfileSchema,
-    answeredField: z.object({ field: z.string(), value: z.unknown() }).optional(),
+    // field is constrained to a real profile key; value is re-validated through the profile schema before use.
+    answeredField: z.object({ field: z.enum(PROFILE_KEYS), value: z.unknown() }).optional(),
     mode: z.enum(["live", "demo"]).optional(),
     demoPersona: z.enum(["ravi", "sunita"]).optional(),
     language: z.string().max(10).optional(),
   })
   .strict();
+
+// Validate a single {field: value} answer against the profile schema; returns the typed patch or null.
+export function validateAnsweredField(field: string, value: unknown): Record<string, unknown> | null {
+  const parsed = CitizenProfileSchema.partial().safeParse({ [field]: value });
+  return parsed.success ? (parsed.data as Record<string, unknown>) : null;
+}
 
 // What Claude is allowed to return — candidate hints + text only. Never verdicts or amounts.
 export const ModelOutputSchema = z.object({

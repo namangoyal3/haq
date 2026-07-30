@@ -41,6 +41,12 @@ Eligible if `16<=age<=59` && `worksInUnorganisedSector` && !`isEPFOmember` && !`
 Eligible if `18<=age<=40` && `monthlyIncome<=15000` && `worksInUnorganisedSector` && !EPFO && !ESIC &&
 !NPS && !`isIncomeTaxPayer`. Contribution age-indexed ₹55–₹200/mo. Docs: Aadhaar, savings/Jan Dhan account.
 
+### Karnataka State Gig / Unorganised Workers Welfare — STATE-BOUND · labour.karnataka.gov.in
+State welfare-board benefits (accident, education, pension top-up) for workers registered on the Karnataka
+State Unorganised Workers' Social Security Board. Eligible if `workState==Karnataka` && `registeredOnStateWelfareBoard`.
+**Does NOT port across states** — a worker domiciled elsewhere must claim CENTRAL portable schemes (e-Shram, PM-SYM)
+instead. Included to model the interstate-migrant portability catch. (Analogous boards exist in Rajasthan, Telangana, etc.)
+
 ## C. WOMAN / MOTHER
 ### Sukanya Samriddhi (SSY) — 8.2% p.a. tax-free girl-child savings · Finance · indiapost.gov.in
 Eligible if `girlChildAge<10` at opening; opened by parent/guardian; 1 acct/girl, max 2/family (twins exempt);

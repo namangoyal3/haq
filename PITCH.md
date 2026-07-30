@@ -22,8 +22,9 @@
    > a poor person about money."*
    **Jugalbandi KO (right here, not the opener):** *"That exact failure — an LLM hallucinating over Indian
    schemes — is what got the last attempt, Jugalbandi by AI4Bharat and Microsoft, deprecated. We fixed it by design."*
-4. **EVAL NUMBER on screen (10s)** — *"6 proposed · 4 verified · 1 overruled · 67% precision · ₹36,000/yr
-   pension + ₹4,30,000 one-time unlocked · **0 hallucinated verdicts** — on 15 fully-encoded schemes."*
+4. **EVAL NUMBER on screen (10s)** — *"6 proposed · 5 verified · 1 overruled · 83% precision · ₹36,000/yr
+   pension + ₹4,45,000 one-time unlocked · **0 hallucinated verdicts** — on 15 fully-encoded schemes."*
+   (For Sunita the engine verifies **7** though Claude proposed 6 — it also surfaces two schemes Claude missed.)
    When they ask "only 15?" → *"Fifteen, done right. Watch what real reasoning over fifteen looks like — then
    imagine the corpus as the moat."*
 5. **ACT — falsifiable end state (20s)** — the **pre-filled e-Shram application** + document checklist appears.

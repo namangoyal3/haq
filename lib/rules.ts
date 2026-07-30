@@ -35,6 +35,9 @@ const LOW_PERFORMING_STATES = new Set([
 const norm = (s?: string) => (s ?? "").trim().toLowerCase();
 
 // PM-KISAN exclusions (any true → ineligible), applied family-wide.
+// ponytail: models the 2 exclusions our profile can express; the other official exclusions
+// (institutional landholder, constitutional-post holder, high pensioner, practicing professional)
+// have no CitizenProfile field yet — add fields + checks before quoting eligibility to those edge cases.
 function pmKisanExcluded(p: CitizenProfile): string | null {
   if (p.isIncomeTaxPayer) return "income-tax payer (self or spouse) is excluded";
   if (p.isGovtEmployee) return "serving/retired govt employees are excluded (except Class-IV/Group-D)";
@@ -74,7 +77,7 @@ export const SCHEMES: Scheme[] = [
     evaluate: (p) => {
       if (!has(p.ownsCultivableLand))
         return evaluation("need_info", "Crop cover; farmer premium ≤2% Kharif / ≤1.5% Rabi", "for farmers growing a notified crop", "Need to know if you farm.", { missingFields: ["ownsCultivableLand"] });
-      if (!p.ownsCultivableLand && norm(p.occupation).indexOf("farm") === -1)
+      if (!p.ownsCultivableLand && !norm(p.occupation).match(/farm|tenant|sharecrop|crop|cultivat|paddy|agri/))
         return evaluation("ineligible", "Crop cover; farmer premium ≤2% Kharif", "landowner, tenant or sharecropper growing a notified crop", "PMFBY is for farmers growing a notified crop; you are not recorded as farming.");
       return evaluation("eligible", "Crop cover; farmer premium ≤2% Kharif / ≤1.5% Rabi / ≤5% commercial", "grows crops (landowner/tenant/sharecropper), voluntary", "Farmer growing crops — can insure the notified crop at a capped premium (govt subsidises the rest).");
     },
@@ -139,7 +142,8 @@ export const SCHEMES: Scheme[] = [
       const vends = norm(p.occupation).includes("vend") || norm(p.occupation).includes("street") || norm(p.story).includes("vend");
       if (!vends)
         return evaluation("ineligible", "Collateral-free loan ₹15k → ₹25k → ₹50k, 7% interest subsidy", "street vendors only", "PM SVANidhi is only for street vendors.");
-      return evaluation("need_info", "Collateral-free loan up to ₹50,000, 7% interest subsidy + RuPay card", "requires a Certificate of Vending / ULB ID", "You vend — but SVANidhi needs a Certificate of Vending or ULB ID (or a Letter of Recommendation). Do you have one?", { oneTimeValue: 15000, missingFields: [] });
+      // Certificate of Vending is an application document (a Letter of Recommendation covers un-surveyed vendors), not an eligibility gate.
+      return evaluation("eligible", "Collateral-free loan up to ₹50,000 (₹15k→₹25k→₹50k), 7% interest subsidy + RuPay card", "street vendor in an urban/peri-urban area — CENTRAL, portable", "As a street vendor you're eligible for a collateral-free working-capital loan (first tranche ₹15,000) with a 7% interest subsidy. You apply with a Certificate of Vending or a Letter of Recommendation from the Urban Local Body.", { oneTimeValue: 15000 });
     },
   },
 
@@ -201,7 +205,9 @@ export const SCHEMES: Scheme[] = [
         return evaluation("need_info", "Deposit-free LPG (up to ₹1,600) + ₹300/cylinder subsidy", "for adult women in poor households", "Ujjwala is for adult women — need to confirm.", { missingFields: ["gender"] });
       if (p.gender !== "female")
         return evaluation("ineligible", "Deposit-free LPG + ₹300/cylinder subsidy", "adult women only", "Ujjwala connections are issued to adult women of the household.");
-      if (has(p.age) && p.age < 18)
+      if (!has(p.age))
+        return evaluation("need_info", "Deposit-free LPG (up to ₹1,600) + ₹300/cylinder subsidy", "adult (18+) woman in a poor household", "How old are you? Ujjwala is for adult women (18+).", { missingFields: ["age"] });
+      if (p.age < 18)
         return evaluation("ineligible", "Deposit-free LPG", "must be 18+", "Applicant must be 18 or older.");
       const poor = p.belowPovertyLine || p.caste === "SC" || p.caste === "ST";
       if (!poor)
@@ -228,6 +234,34 @@ export const SCHEMES: Scheme[] = [
     },
   },
 
+  {
+    id: "jsy",
+    name: "Janani Suraksha Yojana (institutional delivery)",
+    ministry: "Health & Family Welfare (NHM)",
+    portability: "state-bound", // amount + universality depend on the mother's state
+    sourceUrl: "https://nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+    channel: "Government health facility / ASHA worker",
+    documents: ["JSY / MCP card", "Aadhaar", "Bank account", "Delivery record", "BPL or SC/ST certificate (High-Performing States)"],
+    evaluate: (p) => {
+      if (has(p.gender) && p.gender !== "female")
+        return evaluation("ineligible", "₹1,000–₹1,400 institutional-delivery cash", "for mothers delivering in a govt/accredited facility", "JSY is a maternity incentive for mothers.");
+      if (!has(p.isPregnantOrLactating))
+        return evaluation("need_info", "₹1,000–₹1,400 institutional-delivery cash", "mother delivering in a govt/accredited facility", "Are you pregnant or a recent mother planning a facility delivery?", { missingFields: ["isPregnantOrLactating"] });
+      if (!p.isPregnantOrLactating)
+        return evaluation("ineligible", "₹1,000–₹1,400 institutional-delivery cash", "pregnant or recently delivered mother required", "JSY applies around the time of an institutional delivery.");
+      if (!has(p.domicileState))
+        return evaluation("need_info", "₹1,000–₹1,400 institutional-delivery cash", "amount + universality depend on your state", "Which state are you in? In Low-Performing States every mother qualifies; elsewhere it's BPL / SC-ST only.", { missingFields: ["domicileState"] });
+      const state = norm(p.domicileState);
+      const isLPS = LOW_PERFORMING_STATES.has(state);
+      const amount = norm(p.area) === "urban" ? 1000 : 1400;
+      if (isLPS)
+        return evaluation("eligible", `₹${amount} on institutional delivery (${p.area === "urban" ? "urban" : "rural"}, Low-Performing State)`, "Low-Performing State: all mothers eligible for a facility delivery", `In ${p.domicileState} (a Low-Performing State) every mother qualifies for the ₹${amount} institutional-delivery incentive.`, { oneTimeValue: amount });
+      if (p.belowPovertyLine || p.caste === "SC" || p.caste === "ST")
+        return evaluation("eligible", "₹1,000–₹1,400 on institutional delivery (state amount varies)", "High-Performing State: BPL or SC/ST mothers eligible", "In a High-Performing State, BPL and SC/ST mothers qualify for the institutional-delivery incentive.", { oneTimeValue: amount });
+      return evaluation("ineligible", "Institutional-delivery cash", "High-Performing State: only BPL or SC/ST mothers eligible", "In a High-Performing State, JSY cash is limited to BPL or SC/ST mothers.");
+    },
+  },
+
   // ---------------- STUDENT ----------------
   {
     id: "pms-sc",
@@ -238,6 +272,8 @@ export const SCHEMES: Scheme[] = [
     channel: "National Scholarship Portal + state portal",
     documents: ["SC caste certificate", "Income certificate", "Last marksheet", "Aadhaar-linked bank account", "Institution certificate"],
     evaluate: (p) => {
+      if (!has(p.caste))
+        return evaluation("need_info", "Full fee reimbursement + ₹230–₹1,200/mo maintenance", "for SC students (OBC/ST/EBC/minority have parallel schemes)", "Which social category do you belong to? SC students have this scholarship; OBC/ST/EBC/minority have parallel ones.", { missingFields: ["caste"] });
       if (p.caste !== "SC")
         return evaluation("ineligible", "Full fee reimbursement + ₹230–₹1,200/mo maintenance", "SC students only (analogous OBC/ST/EBC/minority variants exist)", "This specific scholarship is for SC students. OBC/ST/EBC/minority students have parallel schemes with different income caps.");
       if (!has(p.annualHouseholdIncome))

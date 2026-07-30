@@ -26,8 +26,8 @@ export async function POST(request: Request): Promise<Response> {
       return json({ ok: false, error: `Invalid request: ${issues}` }, 400);
     }
 
-    const { result, source, notes } = await generate(parsed.data as GenerateRequest);
-    return json({ ok: true, source, result, notes });
+    const { result, source, notes, fellBackFromLive } = await generate(parsed.data as GenerateRequest);
+    return json({ ok: true, source, result, notes, fellBackFromLive });
   } catch (e) {
     return json({ ok: false, error: e instanceof Error ? e.message : "Unexpected error." }, 500);
   }

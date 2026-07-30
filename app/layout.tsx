@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+// Per Claude DESIGN.md: slab-serif display (Copernicus/Tiempos) -> closest open-source is Cormorant Garamond
+// weight 500-600 with negative tracking; humanist sans body (StyreneB) -> Inter; code -> JetBrains Mono.
+const display = Cormorant_Garamond({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
 });
 
-const inter = Inter({
-  variable: "--font-text",
-  subsets: ["latin"],
-});
+const text = Inter({ variable: "--font-text", subsets: ["latin"] });
+
+const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: "Haq — claim what's yours",
@@ -24,7 +24,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

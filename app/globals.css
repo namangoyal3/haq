@@ -1,105 +1,144 @@
 @import "tailwindcss";
 
-/* Haq — warm civic palette. Paper + indigo ink + saffron accent. Intentional, not a template. */
+/* ============================================================================
+   Haq — built to the Claude (Anthropic) DESIGN.md. Cream canvas + coral + dark navy.
+   Tokens copied verbatim from DESIGN.md; nothing invented.
+   ========================================================================== */
 :root {
-  --paper: #faf6ee;
-  --paper-2: #f3ecdd;
-  --card: #fffdf8;
-  --ink: #211d4e; /* deep indigo */
-  --ink-soft: #4b477a;
-  --ink-faint: #7b789e;
-  --saffron: #d9730d; /* warm accent */
-  --saffron-soft: #f5e2c8;
-  --line: #e7dfcd;
-  --green: #1f7a4d;
-  --green-soft: #dff0e5;
-  --amber: #b26a00;
-  --amber-soft: #f6e7c8;
-  --slate: #6b7280;
-  --slate-soft: #eceef1;
+  /* surface */
+  --canvas: #faf9f5;
+  --surface-soft: #f5f0e8;
+  --surface-card: #efe9de;
+  --surface-cream-strong: #e8e0d2;
+  --surface-dark: #181715;
+  --surface-dark-elevated: #252320;
+  --surface-dark-soft: #1f1e1b;
+  /* text */
+  --ink: #141413;
+  --body: #3d3d3a;
+  --body-strong: #252523;
+  --muted: #6c6a64;
+  --muted-soft: #8e8b82;
+  --on-primary: #ffffff;
+  --on-dark: #faf9f5;
+  --on-dark-soft: #a09d96;
+  /* brand + accent */
+  --primary: #cc785c;
+  --primary-active: #a9583e;
+  --primary-disabled: #e6dfd8;
+  --accent-teal: #5db8a6;
+  --accent-amber: #e8a55a;
+  /* semantic */
+  --success: #5db872;
+  --warning: #d4a017;
+  --error: #c64545;
+  /* line */
+  --hairline: #e6dfd8;
+  --hairline-soft: #ebe6df;
+  /* radius */
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-card: var(--card);
+  --color-canvas: var(--canvas);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-saffron: var(--saffron);
-  --color-line: var(--line);
+  --color-body: var(--body);
+  --color-primary: var(--primary);
   --font-display: var(--font-display);
   --font-text: var(--font-text);
+  --font-mono: var(--font-mono);
 }
 
-html {
-  background: var(--paper);
-  color-scheme: light;
-}
+html { background: var(--canvas); color-scheme: light; }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 85% -10%, var(--saffron-soft) 0%, transparent 55%),
-    radial-gradient(900px 500px at -10% 0%, #e7e3ff 0%, transparent 50%),
-    var(--paper);
-  color: var(--ink);
-  font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  background: var(--canvas); /* the warm tint IS the brand — never pure white */
+  color: var(--body);
+  font-family: var(--font-text), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.font-display { font-family: var(--font-display), Georgia, serif; }
-.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+/* ---- type: Copernicus/serif display (Cormorant) + humanist sans body ---- */
+.font-display {
+  font-family: var(--font-display), "Cormorant Garamond", "EB Garamond", Garamond, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em; /* negative tracking is non-negotiable per DESIGN.md */
+}
+.mono { font-family: var(--font-mono), ui-monospace, "JetBrains Mono", Menlo, monospace; }
 
-.surface {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 12px 30px -18px rgba(33, 29, 78, 0.35);
+/* ---- buttons ---- */
+.btn-primary {
+  background: var(--primary); color: var(--on-primary);
+  border-radius: var(--r-md); padding: 12px 20px; min-height: 40px;
+  font-weight: 500; font-size: 14px; transition: background 0.14s ease;
+}
+.btn-primary:hover:not(:disabled), .btn-primary:active { background: var(--primary-active); }
+.btn-primary:disabled { background: var(--primary-disabled); color: var(--muted); cursor: not-allowed; }
+
+.btn-secondary {
+  background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline);
+  border-radius: var(--r-md); padding: 10px 18px; min-height: 40px; font-weight: 500; font-size: 14px;
+  transition: border-color 0.14s ease;
+}
+.btn-secondary:hover:not(:disabled) { border-color: var(--muted-soft); }
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.text-link { color: var(--primary); font-weight: 500; }
+.text-link:hover { text-decoration: underline; }
+
+/* ---- cards ---- color-block first, shadow rare ---- */
+.card {
+  background: var(--surface-card); border-radius: var(--r-lg); padding: 24px;
+  border: 1px solid var(--hairline-soft);
+}
+.card-canvas { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-lg); padding: 24px; }
+.card-dark {
+  background: var(--surface-dark); color: var(--on-dark); border-radius: var(--r-lg); padding: 28px;
+}
+.hover-lift { transition: box-shadow 0.16s ease; }
+.hover-lift:hover { box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08); }
+
+/* the one coral voltage moment — the engine overruling Claude */
+.overrule { border: 2px solid var(--primary); }
+
+/* ---- inputs ---- */
+.field {
+  background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline);
+  border-radius: var(--r-md); padding: 12px 14px;
+}
+.field::placeholder { color: var(--muted-soft); }
+.field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(204, 120, 92, 0.15); }
+
+/* ---- badges + pills ---- */
+.badge { background: var(--surface-card); color: var(--ink); border-radius: 9999px; padding: 4px 12px; font-size: 13px; font-weight: 500; }
+.badge-coral { background: var(--primary); color: var(--on-primary); border-radius: 9999px; padding: 4px 12px; font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; }
+.badge-line { background: transparent; border: 1px solid var(--hairline); color: var(--muted); border-radius: 9999px; padding: 3px 10px; font-size: 12px; font-weight: 500; }
+
+.pill { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 9999px; padding: 3px 11px; font-size: 12px; font-weight: 600; }
+.pill-eligible { background: rgba(93, 184, 114, 0.16); color: #2f7a45; }
+.pill-need { background: rgba(212, 160, 23, 0.16); color: #916c00; }
+.pill-ineligible { background: rgba(108, 106, 100, 0.14); color: var(--muted); }
+
+/* ---- cited rule (code voice) ---- */
+.cited {
+  font-family: var(--font-mono), ui-monospace, monospace; font-size: 13px; line-height: 1.6;
+  color: var(--on-dark-soft); background: var(--surface-dark-soft); border-radius: var(--r-md); padding: 10px 12px;
 }
 
-/* verdict pills */
-.pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; letter-spacing: 0.02em; }
-.pill-eligible { background: var(--green-soft); color: var(--green); }
-.pill-need { background: var(--amber-soft); color: var(--amber); }
-.pill-ineligible { background: var(--slate-soft); color: var(--slate); }
-
-.badge { font-size: 0.66rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--paper); letter-spacing: 0.03em; text-transform: uppercase; }
-
-/* the overrule card — the money moment */
-.overrule {
-  border-color: var(--saffron);
-  box-shadow: 0 0 0 3px var(--saffron-soft), 0 12px 30px -18px rgba(217, 115, 13, 0.5);
-}
-
-.cited { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; color: var(--ink-soft); background: var(--paper-2); border-radius: 8px; padding: 0.4rem 0.6rem; }
-
-/* step rail */
-.step { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--ink-faint); }
+/* ---- step rail ---- */
+.step { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 13px; font-weight: 500; letter-spacing: 1px; color: var(--muted-soft); text-transform: uppercase; }
+.step-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--hairline); }
 .step-on { color: var(--ink); }
-.step-dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; background: var(--line); }
-.step-on .step-dot { background: var(--saffron); box-shadow: 0 0 0 4px var(--saffron-soft); }
+.step-on .step-dot { background: var(--primary); }
 
-/* eval bar */
-.eval-bar { background: linear-gradient(135deg, #221d52, #38327a); color: #fff; border-radius: 18px; }
-.eval-num { font-family: var(--font-display), serif; font-weight: 600; line-height: 1; }
+/* ---- focus ---- */
+*:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(204, 120, 92, 0.15), 0 0 0 5px var(--primary); border-radius: 6px; }
 
-button, textarea { font: inherit; }
-textarea { color: var(--ink); }
+button, textarea, input { font: inherit; }
 
-*:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--saffron-soft), 0 0 0 5px var(--saffron); border-radius: 10px; }
-
-.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink-soft); border-radius: 999px; padding: 0.35rem 0.8rem; font-size: 0.82rem; font-weight: 500; transition: all 0.15s ease; }
-.chip:hover { border-color: var(--saffron); color: var(--ink); }
-.chip-on { background: var(--ink); color: #fff; border-color: var(--ink); }
-
-.cta { background: var(--ink); color: #fff; border-radius: 12px; font-weight: 600; transition: transform 0.12s ease, box-shadow 0.12s ease; }
-.cta:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgba(33, 29, 78, 0.6); }
-.cta:disabled { opacity: 0.5; transform: none; box-shadow: none; }
-
-.ghost { border: 1px solid var(--line); background: var(--card); border-radius: 12px; font-weight: 600; color: var(--ink); transition: border-color 0.12s ease; }
-.ghost:hover { border-color: var(--saffron); }
-
-@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rise { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .rise, .cta { animation: none; transition: none; }
-}
+/* ---- motion (minimal; the system barely animates) ---- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } .btn-primary, .btn-secondary, .hover-lift { transition: none; } }

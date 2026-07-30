@@ -18,6 +18,8 @@ const QUESTION: Partial<Record<keyof CitizenProfile, string>> = {
   girlChildUnder10: "Do you have a girl child under the age of 10?",
   isPregnantOrLactating: "Are you currently pregnant or a recent mother?",
   ownsPuccaHouse: "Does your household already own a pucca (permanent) house?",
+  caste: "Which social category do you belong to — General, OBC, SC or ST?",
+  domicileState: "Which state are you from (your home / domicile state)?",
 };
 
 export function verify(profile: CitizenProfile, claudeCandidateIds: string[]): SchemeVerdict[] {

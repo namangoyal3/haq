@@ -129,5 +129,5 @@ export interface GenerateRequest {
 }
 
 export type GenerateResponse =
-  | { ok: true; source: ResultSource; result: HaqResult; notes: string[] }
+  | { ok: true; source: ResultSource; result: HaqResult; notes: string[]; fellBackFromLive: boolean }
   | { ok: false; error: string };

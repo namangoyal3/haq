@@ -3,10 +3,10 @@
 
 import assert from "node:assert";
 import { SCHEMES, schemeById } from "@/lib/rules";
-import { verify, computeStats, buildResult } from "@/lib/verify";
+import { verify, computeStats, buildResult, pickClarifyingQuestion } from "@/lib/verify";
 import { demoRavi, demoSunita } from "@/lib/demo";
 import { sanitizeCandidateIds, stripModelAmounts, safeReason } from "@/lib/guards";
-import { GenerateRequestSchema, ModelOutputSchema } from "@/lib/schema";
+import { GenerateRequestSchema, ModelOutputSchema, validateAnsweredField } from "@/lib/schema";
 import type { CitizenProfile } from "@/types/contract";
 
 let pass = 0;
@@ -75,10 +75,35 @@ ok("schema: model output with candidate ids parses", ModelOutputSchema.safeParse
 // ---- corpus integrity ----
 ok("corpus: all scheme ids unique", new Set(SCHEMES.map((x) => x.id)).size === SCHEMES.length);
 ok("corpus: every scheme has an official source url", SCHEMES.every((x) => /^https?:\/\//.test(x.sourceUrl)));
-ok("corpus: >=12 schemes encoded", SCHEMES.length >= 12);
+ok("corpus: 15 schemes encoded", SCHEMES.length === 15);
+
+// ---- JSY: state-dependent maternity incentive ----
+ok("jsy: male ineligible", evalOf("jsy", { gender: "male", isPregnantOrLactating: true }).verdict === "ineligible");
+ok("jsy: Bihar (Low-Performing State) mother eligible", evalOf("jsy", { gender: "female", isPregnantOrLactating: true, domicileState: "Bihar", area: "rural" }).verdict === "eligible");
+ok("jsy: Karnataka (High-Performing) non-BPL non-SC/ST mother ineligible", evalOf("jsy", { gender: "female", isPregnantOrLactating: true, domicileState: "Karnataka", caste: "GEN", belowPovertyLine: false }).verdict === "ineligible");
+ok("jsy: Karnataka SC mother eligible", evalOf("jsy", { gender: "female", isPregnantOrLactating: true, domicileState: "Karnataka", caste: "SC" }).verdict === "eligible");
+
+// ---- computeStats stands alone (not just via demo) ----
+const cs = computeStats(verify({ age: 70 }, ["vay-vandana", "pm-kisan"]));
+ok("computeStats: precision 0.5 when 1 of 2 proposals verified", Math.abs(cs.enginePrecision - 0.5) < 1e-9);
+ok("computeStats: vay-vandana annual counted in total", cs.totalAnnualValue === 500000);
 
 // ---- a live-shaped build (no model) still yields a coherent result ----
 const live = buildResult({ age: 27, gender: "male", workState: "Karnataka", domicileState: "Bihar", monthlyIncome: 14000, worksInUnorganisedSector: true }, ["e-shram", "ka-gig-welfare"], "en");
 ok("buildResult: coherent result with overrule + eligible mix", live.stats.overruledClaude >= 1 && live.stats.verifiedEligible >= 1);
+
+// ---- missing-field edge cases (regression guards for the review's HIGH #3) ----
+ok("pms-sc: caste unknown -> need_info (not ineligible)", evalOf("pms-sc", { annualHouseholdIncome: 100000 }).verdict === "need_info");
+ok("pmuy: female, age unknown -> need_info (adult check not skipped)", evalOf("pmuy", { gender: "female", belowPovertyLine: true }).verdict === "need_info");
+ok("jsy: mother, state unknown -> need_info (not ineligible)", evalOf("jsy", { gender: "female", isPregnantOrLactating: true }).verdict === "need_info");
+ok("pm-svanidhi: street vendor -> eligible (reachable)", evalOf("pm-svanidhi", { occupation: "street vendor" }).verdict === "eligible");
+
+// ---- the clarifying-question map can surface the two most decisive facts ----
+const casteQ = pickClarifyingQuestion({}, verify({ annualHouseholdIncome: 100000 }, []));
+ok("active-elicitation can ask about caste", verify({ annualHouseholdIncome: 100000 }, []).some((v) => v.missingFields.includes("caste")) && !!casteQ);
+
+// ---- answeredField validation rejects a bad value (the review's CRITICAL #2) ----
+ok("validateAnsweredField: rejects non-numeric age", validateAnsweredField("age", "not-a-number") === null);
+ok("validateAnsweredField: accepts + coerces a valid age", validateAnsweredField("age", "27")?.age === 27);
 
 console.log(`\n${pass} passed`);

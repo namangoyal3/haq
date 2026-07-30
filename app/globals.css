@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
+/* Haq — warm civic palette. Paper + indigo ink + saffron accent. Intentional, not a template. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #faf6ee;
+  --paper-2: #f3ecdd;
+  --card: #fffdf8;
+  --ink: #211d4e; /* deep indigo */
+  --ink-soft: #4b477a;
+  --ink-faint: #7b789e;
+  --saffron: #d9730d; /* warm accent */
+  --saffron-soft: #f5e2c8;
+  --line: #e7dfcd;
+  --green: #1f7a4d;
+  --green-soft: #dff0e5;
+  --amber: #b26a00;
+  --amber-soft: #f6e7c8;
+  --slate: #6b7280;
+  --slate-soft: #eceef1;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-saffron: var(--saffron);
+  --color-line: var(--line);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--paper);
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, var(--saffron-soft) 0%, transparent 55%),
+    radial-gradient(900px 500px at -10% 0%, #e7e3ff 0%, transparent 50%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display { font-family: var(--font-display), Georgia, serif; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+.surface {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 12px 30px -18px rgba(33, 29, 78, 0.35);
+}
+
+/* verdict pills */
+.pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; letter-spacing: 0.02em; }
+.pill-eligible { background: var(--green-soft); color: var(--green); }
+.pill-need { background: var(--amber-soft); color: var(--amber); }
+.pill-ineligible { background: var(--slate-soft); color: var(--slate); }
+
+.badge { font-size: 0.66rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--paper); letter-spacing: 0.03em; text-transform: uppercase; }
+
+/* the overrule card — the money moment */
+.overrule {
+  border-color: var(--saffron);
+  box-shadow: 0 0 0 3px var(--saffron-soft), 0 12px 30px -18px rgba(217, 115, 13, 0.5);
+}
+
+.cited { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; color: var(--ink-soft); background: var(--paper-2); border-radius: 8px; padding: 0.4rem 0.6rem; }
+
+/* step rail */
+.step { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--ink-faint); }
+.step-on { color: var(--ink); }
+.step-dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; background: var(--line); }
+.step-on .step-dot { background: var(--saffron); box-shadow: 0 0 0 4px var(--saffron-soft); }
+
+/* eval bar */
+.eval-bar { background: linear-gradient(135deg, #221d52, #38327a); color: #fff; border-radius: 18px; }
+.eval-num { font-family: var(--font-display), serif; font-weight: 600; line-height: 1; }
+
+button, textarea { font: inherit; }
+textarea { color: var(--ink); }
+
+*:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--saffron-soft), 0 0 0 5px var(--saffron); border-radius: 10px; }
+
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink-soft); border-radius: 999px; padding: 0.35rem 0.8rem; font-size: 0.82rem; font-weight: 500; transition: all 0.15s ease; }
+.chip:hover { border-color: var(--saffron); color: var(--ink); }
+.chip-on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.cta { background: var(--ink); color: #fff; border-radius: 12px; font-weight: 600; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.cta:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgba(33, 29, 78, 0.6); }
+.cta:disabled { opacity: 0.5; transform: none; box-shadow: none; }
+
+.ghost { border: 1px solid var(--line); background: var(--card); border-radius: 12px; font-weight: 600; color: var(--ink); transition: border-color 0.12s ease; }
+.ghost:hover { border-color: var(--saffron); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .cta { animation: none; transition: none; }
 }

@@ -29,6 +29,8 @@ export const CitizenProfileSchema = z
     girlChildUnder10: z.boolean().optional(),
     hasAadhaar: z.boolean().optional(),
     isInAwaasPlusList: z.boolean().optional(),
+    hasExistingLpgConnection: z.boolean().optional(),
+    institutionalDelivery: z.boolean().optional(),
     story: z.string().max(4000).optional(),
   })
   .strict();
@@ -39,7 +41,8 @@ export const PROFILE_KEYS = [
   "annualHouseholdIncome", "monthlyIncome", "belowPovertyLine", "occupation",
   "worksInUnorganisedSector", "ownsCultivableLand", "ownsPuccaHouse", "isIncomeTaxPayer",
   "isEPFOmember", "isESICmember", "isNPSmember", "isGovtEmployee", "registeredOnStateWelfareBoard",
-  "liveBirthCount", "isPregnantOrLactating", "girlChildUnder10", "hasAadhaar", "isInAwaasPlusList", "story",
+  "liveBirthCount", "isPregnantOrLactating", "girlChildUnder10", "hasAadhaar", "isInAwaasPlusList",
+  "hasExistingLpgConnection", "institutionalDelivery", "story",
 ] as const;
 
 export const GenerateRequestSchema = z

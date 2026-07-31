@@ -37,6 +37,8 @@ export interface CitizenProfile {
   girlChildUnder10?: boolean;
   hasAadhaar?: boolean;
   isInAwaasPlusList?: boolean; // PMAY-G / SECC list self-attestation
+  hasExistingLpgConnection?: boolean; // PMUY requires the household to have none
+  institutionalDelivery?: boolean; // JSY pays only on delivery at a govt/accredited facility
   story?: string; // the raw life story the citizen typed or spoke
 }
 

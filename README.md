@@ -44,7 +44,7 @@ lib/verify.ts           runs the corpus, computes every stat, active-elicitation
 lib/guards.ts           model can never invent a scheme or own a rupee; injection defense
 lib/schema.ts           zod boundary
 lib/demo.ts             Ravi (migrant gig worker) + Sunita (farmer) — run through the REAL engine
-scripts/selfcheck.ts    37 assertions proving the deterministic layer (gates the ship)
+scripts/selfcheck.ts    67 assertions proving the deterministic layer (gates the ship)
 data/schemes.md         sourced corpus, verified current (2024–25), one official citation per scheme
 ```
 
@@ -52,7 +52,7 @@ data/schemes.md         sourced corpus, verified current (2024–25), one offici
 
 ```bash
 npm install
-npx tsx scripts/selfcheck.ts     # 37 passed — proves the truth layer
+npx tsx scripts/selfcheck.ts     # 67 passed — proves the truth layer
 npm run dev                      # http://localhost:3000  (demo mode works with NO key)
 ```
 

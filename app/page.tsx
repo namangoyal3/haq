@@ -82,6 +82,7 @@ export default function Page() {
         return;
       }
       setResult(data.result);
+      lastProfile.current = data.result.profile;
       setSource(data.source);
       setFellBack(data.fellBackFromLive);
       setFromStory(wasStory);

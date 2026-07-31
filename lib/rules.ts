@@ -63,6 +63,8 @@ export const SCHEMES: Scheme[] = [
         return evaluation("ineligible", "₹6,000/yr (3×₹2,000)", "landholding farmer families only", "PM-KISAN is only for families that own cultivable land. There is no landholding-size cap, but land ownership is required.");
       const ex = pmKisanExcluded(p);
       if (ex) return evaluation("ineligible", "₹6,000/yr (3×₹2,000)", ex, `Excluded: ${ex}.`);
+      if (!has(p.isIncomeTaxPayer) || !has(p.isGovtEmployee))
+        return evaluation("need_info", "₹6,000/yr (3×₹2,000)", "must not be an income-tax payer or govt employee", "Need to know if anyone in the family is an income-tax payer or a govt employee — both are excluded from PM-KISAN.", { missingFields: [...(!has(p.isIncomeTaxPayer) ? ["isIncomeTaxPayer" as const] : []), ...(!has(p.isGovtEmployee) ? ["isGovtEmployee" as const] : [])] });
       return evaluation("eligible", "₹6,000/yr (3×₹2,000)", "owns cultivable land, not in any exclusion category", "Landholding farmer with no exclusions — eligible for ₹6,000/yr in three DBT installments.", { annualValue: 6000 });
     },
   },
@@ -103,6 +105,8 @@ export const SCHEMES: Scheme[] = [
         return evaluation("ineligible", "₹2,00,000 accidental insurance", "must not be an EPFO/ESIC member", "EPFO/ESIC members are covered elsewhere and are not eligible for e-Shram.");
       if (p.isIncomeTaxPayer)
         return evaluation("ineligible", "₹2,00,000 accidental insurance", "must not be an income-tax payer", "Income-tax payers are not eligible for e-Shram.");
+      if (!has(p.isEPFOmember) || !has(p.isESICmember) || !has(p.isIncomeTaxPayer))
+        return evaluation("need_info", "₹2,00,000 accidental insurance", "must not be an EPFO/ESIC member or income-tax payer", "Need to know if you're an EPFO/ESIC member or an income-tax payer — either disqualifies you from e-Shram.", { missingFields: [...(!has(p.isEPFOmember) ? ["isEPFOmember" as const] : []), ...(!has(p.isESICmember) ? ["isESICmember" as const] : []), ...(!has(p.isIncomeTaxPayer) ? ["isIncomeTaxPayer" as const] : [])] });
       return evaluation("eligible", "Free UAN + ₹2,00,000 accidental insurance (PMSBY) + gateway to 14 schemes", "unorganised worker 16–59, not EPFO/ESIC, not IT payer — CENTRAL, portable across states", "Unorganised worker — eligible for a lifetime-portable e-Shram UAN and ₹2,00,000 accidental cover. This works regardless of which state you work in.", { oneTimeValue: 200000 });
     },
   },
@@ -127,6 +131,8 @@ export const SCHEMES: Scheme[] = [
         return evaluation("ineligible", "₹3,000/month pension after 60", "must not be EPFO/ESIC/NPS member", "Members of EPFO/ESIC/NPS are not eligible.");
       if (p.isIncomeTaxPayer)
         return evaluation("ineligible", "₹3,000/month pension after 60", "must not be an income-tax payer", "Income-tax payers are not eligible.");
+      if (!has(p.isEPFOmember) || !has(p.isESICmember) || !has(p.isNPSmember) || !has(p.isIncomeTaxPayer))
+        return evaluation("need_info", "₹3,000/month pension after 60", "must not be EPFO/ESIC/NPS member or income-tax payer", "Need to know if you're an EPFO/ESIC/NPS member or an income-tax payer — any of these disqualifies you from PM-SYM.", { missingFields: [...(!has(p.isEPFOmember) ? ["isEPFOmember" as const] : []), ...(!has(p.isESICmember) ? ["isESICmember" as const] : []), ...(!has(p.isNPSmember) ? ["isNPSmember" as const] : []), ...(!has(p.isIncomeTaxPayer) ? ["isIncomeTaxPayer" as const] : [])] });
       return evaluation("eligible", "₹3,000/month pension after 60 (₹36,000/yr, govt matches your contribution 1:1)", "unorganised worker 18–40, income ≤₹15k, not EPFO/ESIC/NPS/IT — CENTRAL, portable", "Eligible for a guaranteed ₹3,000/month old-age pension; the government matches every rupee you pay in. Portable across states.", { annualValue: 36000 });
     },
   },
@@ -142,6 +148,10 @@ export const SCHEMES: Scheme[] = [
       const vends = norm(p.occupation).includes("vend") || norm(p.occupation).includes("street") || norm(p.story).includes("vend");
       if (!vends)
         return evaluation("ineligible", "Collateral-free loan ₹15k → ₹25k → ₹50k, 7% interest subsidy", "street vendors only", "PM SVANidhi is only for street vendors.");
+      if (!has(p.area))
+        return evaluation("need_info", "Collateral-free loan ₹15k → ₹25k → ₹50k, 7% interest subsidy", "street vendor surveyed in an urban/peri-urban area", "Do you vend in a town/city (urban) area, or only in a village?", { missingFields: ["area"] });
+      if (p.area !== "urban")
+        return evaluation("ineligible", "Collateral-free loan ₹15k → ₹25k → ₹50k, 7% interest subsidy", "urban/peri-urban vendors surveyed by an Urban Local Body only", "PM SVANidhi covers street vendors surveyed in urban/peri-urban Urban Local Body areas; purely rural vending isn't covered.");
       // Certificate of Vending is an application document (a Letter of Recommendation covers un-surveyed vendors), not an eligibility gate.
       return evaluation("eligible", "Collateral-free loan up to ₹50,000 (₹15k→₹25k→₹50k), 7% interest subsidy + RuPay card", "street vendor in an urban/peri-urban area — CENTRAL, portable", "As a street vendor you're eligible for a collateral-free working-capital loan (first tranche ₹15,000) with a 7% interest subsidy. You apply with a Certificate of Vending or a Letter of Recommendation from the Urban Local Body.", { oneTimeValue: 15000 });
     },
@@ -212,6 +222,10 @@ export const SCHEMES: Scheme[] = [
       const poor = p.belowPovertyLine || p.caste === "SC" || p.caste === "ST";
       if (!poor)
         return evaluation("need_info", "Deposit-free LPG (up to ₹1,600) + ₹300/cylinder subsidy", "poor household (BPL/SC/ST/PMAY/SECC/14-point)", "Ujjwala needs the household to be in a poor category (BPL, SC/ST, PMAY, SECC, etc.). Which applies?", { oneTimeValue: 1600, missingFields: ["belowPovertyLine"] });
+      if (!has(p.hasExistingLpgConnection))
+        return evaluation("need_info", "Deposit-free LPG (up to ₹1,600) + ₹300/cylinder subsidy", "household must have no existing LPG connection", "Does your household already have an LPG connection? Ujjwala is only for households with none.", { oneTimeValue: 1600, missingFields: ["hasExistingLpgConnection"] });
+      if (p.hasExistingLpgConnection)
+        return evaluation("ineligible", "Deposit-free LPG + ₹300/cylinder subsidy", "must have no existing LPG connection", "Your household already has an LPG connection — Ujjwala issues new deposit-free connections only.");
       return evaluation("eligible", "Deposit-free LPG connection (up to ₹1,600) + ₹300/cylinder subsidy (~9 refills/yr)", "adult woman in a poor household with no existing LPG connection", "Eligible for a free LPG connection and the ₹300/cylinder refill subsidy.", { oneTimeValue: 1600, annualValue: 2700 });
     },
   },
@@ -230,7 +244,15 @@ export const SCHEMES: Scheme[] = [
         return evaluation("need_info", "Maternity cash ₹5,000 (1st child) / ₹6,000 (2nd, if girl)", "pregnant or lactating mother", "Are you pregnant or a recent mother?", { missingFields: ["isPregnantOrLactating"] });
       if (!p.isPregnantOrLactating)
         return evaluation("ineligible", "Maternity cash ₹5,000 / ₹6,000", "pregnant or lactating mother required", "PMMVY applies to pregnant or lactating mothers.");
-      return evaluation("eligible", "Maternity cash ₹5,000 (1st child) or ₹6,000 (2nd child, if a girl)", "pregnant/lactating mother, first two living children", "Eligible for maternity cash support (₹5,000 for the first child).", { oneTimeValue: 5000 });
+      if (!has(p.liveBirthCount) || !has(p.isGovtEmployee))
+        return evaluation("need_info", "Maternity cash ₹5,000 (1st child) / ₹6,000 (2nd, if girl)", "first two living children; not a govt/PSU employee (already on paid maternity leave)", "How many living children do you have, counting this one — and are you a government or PSU employee?", { missingFields: [...(!has(p.liveBirthCount) ? ["liveBirthCount" as const] : []), ...(!has(p.isGovtEmployee) ? ["isGovtEmployee" as const] : [])] });
+      if (p.isGovtEmployee)
+        return evaluation("ineligible", "Maternity cash ₹5,000 / ₹6,000", "govt/PSU employees already get paid maternity leave", "Regular government and PSU employees already receive paid maternity leave and are not eligible for PMMVY.");
+      if (p.liveBirthCount > 2)
+        return evaluation("ineligible", "Maternity cash ₹5,000 / ₹6,000", "covers only the first two living children", "PMMVY covers only a mother's first two living children; you have more than two.");
+      // ponytail: 2nd child's ₹6,000 rate requires the child to be a girl, which we don't model — we
+      // always quote the safe ₹5,000 first-child rate. Add a "secondChildIsGirl" field to quote ₹6,000 confidently.
+      return evaluation("eligible", "Maternity cash ₹5,000 (1st child) or ₹6,000 (2nd child, if a girl)", "pregnant/lactating mother, first two living children, not a govt employee", "Eligible for maternity cash support of at least ₹5,000; confirm with the Anganwadi/ASHA worker whether the ₹6,000 second-child rate applies.", { oneTimeValue: 5000 });
     },
   },
 
@@ -249,6 +271,10 @@ export const SCHEMES: Scheme[] = [
         return evaluation("need_info", "₹1,000–₹1,400 institutional-delivery cash", "mother delivering in a govt/accredited facility", "Are you pregnant or a recent mother planning a facility delivery?", { missingFields: ["isPregnantOrLactating"] });
       if (!p.isPregnantOrLactating)
         return evaluation("ineligible", "₹1,000–₹1,400 institutional-delivery cash", "pregnant or recently delivered mother required", "JSY applies around the time of an institutional delivery.");
+      if (!has(p.institutionalDelivery))
+        return evaluation("need_info", "₹1,000–₹1,400 institutional-delivery cash", "paid only for delivery at a govt/accredited health facility", "Will you deliver (or did you deliver) at a government or accredited health facility, or at home?", { missingFields: ["institutionalDelivery"] });
+      if (!p.institutionalDelivery)
+        return evaluation("ineligible", "Institutional-delivery cash", "requires delivery at a govt/accredited health facility", "JSY pays only for delivery at a government or accredited private health facility, not a home delivery.");
       if (!has(p.domicileState))
         return evaluation("need_info", "₹1,000–₹1,400 institutional-delivery cash", "amount + universality depend on your state", "Which state are you in? In Low-Performing States every mother qualifies; elsewhere it's BPL / SC-ST only.", { missingFields: ["domicileState"] });
       const state = norm(p.domicileState);
@@ -358,7 +384,11 @@ export const SCHEMES: Scheme[] = [
           return evaluation("ineligible", "PMAY-U interest subsidy / BLC grant", "income within EWS/LIG/MIG bands (≤ ₹9L)", "Household income exceeds the PMAY-U MIG ceiling.");
         return evaluation("eligible", "PMAY-U 2.0: interest subsidy up to ₹1.8L or BLC grant up to ₹2.5L (EWS)", "urban, owns no pucca house, within income bands", "No pucca house and within the income bands — eligible for PMAY-U 2.0 housing assistance (interest subsidy up to ₹1.8L; EWS construction grant up to ₹2.5L).", { oneTimeValue: 180000 });
       }
-      return evaluation("eligible", "PMAY-G: ₹1,20,000 (plain) / ₹1,30,000 (hilly) build grant", "rural, owns no pucca house (SECC/Awaas+ list)", "Eligible for the PMAY-G construction grant (₹1.2–1.3L) once verified against the Awaas+ list.", { oneTimeValue: 120000 });
+      if (!has(p.isInAwaasPlusList))
+        return evaluation("need_info", "PMAY-G ₹1.2–1.3L build grant", "rural, owns no pucca house, and on the Awaas+/SECC list", "Is your household on the Awaas+ (SECC) list for rural housing?", { missingFields: ["isInAwaasPlusList"] });
+      if (!p.isInAwaasPlusList)
+        return evaluation("ineligible", "PMAY-G build grant", "requires being on the Awaas+/SECC list", "PMAY-G rural housing assistance is limited to households on the Awaas+ (SECC) list.");
+      return evaluation("eligible", "PMAY-G: ₹1,20,000 (plain) / ₹1,30,000 (hilly) build grant", "rural, owns no pucca house, on the Awaas+/SECC list", "Eligible for the PMAY-G construction grant (₹1.2–1.3L) — verified against the Awaas+ list.", { oneTimeValue: 120000 });
     },
   },
 ];

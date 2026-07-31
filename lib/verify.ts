@@ -20,6 +20,10 @@ const QUESTION: Partial<Record<keyof CitizenProfile, string>> = {
   ownsPuccaHouse: "Does your household already own a pucca (permanent) house?",
   caste: "Which social category do you belong to — General, OBC, SC or ST?",
   domicileState: "Which state are you from (your home / domicile state)?",
+  hasExistingLpgConnection: "Does your household already have an LPG gas connection?",
+  institutionalDelivery: "Will you deliver (or did you deliver) at a government or accredited health facility?",
+  liveBirthCount: "How many living children do you have, counting this one?",
+  isInAwaasPlusList: "Is your household on the Awaas+ / SECC list for housing assistance?",
 };
 
 export function verify(profile: CitizenProfile, claudeCandidateIds: string[]): SchemeVerdict[] {
